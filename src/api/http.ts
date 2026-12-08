@@ -22,8 +22,12 @@ type Opts = { method?: 'GET' | 'POST'; body?: unknown; token?: string | null; re
 export async function request<T>(base: string, path: string, opts: Opts = {}): Promise<T> {
   const qs = Object.entries(opts.query ?? {}).filter(([, v]) => v !== undefined && v !== null && v !== '').map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`).join('&');
   const url = `${base}${path}${qs ? (path.includes('?') ? '&' : '?') + qs : ''}`;
-  const headers: Record<string, string> = { Accept: 'application/json', 'X-Hub-Fetch': '1' };
-  if (opts.body !== undefined) headers['Content-Type'] = 'application/json';
+  // Plain GETs send no custom headers, so web builds don't trigger a CORS preflight (phones don't do CORS at all).
+  const headers: Record<string, string> = { Accept: 'application/json' };
+  if (opts.body !== undefined) {
+    headers['Content-Type'] = 'application/json';
+    headers['X-Hub-Fetch'] = '1'; // the Hub answers form posts with JSON (not a redirect) when this is set
+  }
   if (opts.token) {
     headers.Authorization = `Bearer ${opts.token}`;
     headers['X-Hub-Token'] = opts.token; // some hosts strip Authorization; the Hub reads either

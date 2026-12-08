@@ -42,7 +42,8 @@ function Front() {
   if (front.error || !front.data) return <ErrorBox onRetry={() => front.refetch()} />;
   const { items, breaking, updated } = front.data;
   const [hero, ...rest] = items;
-  const weekend = (whatsOn.data?.days ?? []).slice(0, 3).flatMap((d) => d.items).slice(0, 8);
+  // an event on over several days is listed under each day: show it once
+  const weekend = (whatsOn.data?.days ?? []).slice(0, 4).flatMap((d) => d.items).filter((e, i, a) => a.findIndex((x) => x.kind === e.kind && x.id === e.id) === i).slice(0, 8);
   return (
     <Scroll onRefresh={() => Promise.all([front.refetch(), whatsOn.refetch(), offers.refetch()])}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: GUTTER, paddingTop: 14 }}>

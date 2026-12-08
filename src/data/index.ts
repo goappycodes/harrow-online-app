@@ -1,10 +1,11 @@
 /**
- * The data source screens use. Sample content for now (the static UI build); the live WordPress APIs are wired in
- * src/api/live.ts.
+ * The data source screens use: the live WordPress APIs (src/api/live.ts), or the prototype's sample content when
+ * EXPO_PUBLIC_DATA=sample (for working on screens offline).
  */
+import { live } from '@/api/live';
 import { sample } from './sample';
 import type { DataSource } from './source';
 
-export const data: DataSource = sample;
+export const data: DataSource = process.env.EXPO_PUBLIC_DATA === 'sample' ? sample : live;
 export * from './source';
 export * from './types';

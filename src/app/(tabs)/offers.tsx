@@ -21,7 +21,7 @@ export default function Offers() {
     <View style={{ flex: 1 }}>
       <Bar back={false} left clean title="Offers" right={<View style={{ flexDirection: 'row' }}><SearchBtn /><BellBtn /></View>} />
       <SubNav><Chips small items={cats} value={cat} onChange={setCat} /></SubNav>
-      {q.isLoading ? <Loading /> : q.error ? <ErrorBox onRetry={() => q.refetch()} /> : (
+      {q.isLoading ? <Loading /> : q.error && !q.data ? <ErrorBox onRetry={() => q.refetch()} /> : (
         <Scroll onRefresh={() => Promise.all([q.refetch(), all.refetch()])}>
           <Sec style={{ paddingTop: 14 }}>
             <SecH title={`${list.length} Local Offer${list.length === 1 ? '' : 's'}`} sub="From Harrow businesses, checked by our team and removed when they end" />

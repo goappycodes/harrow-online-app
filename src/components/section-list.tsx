@@ -14,7 +14,7 @@ export function SectionList({ section, name }: { section: string; name: string }
   const q = useStories(section);
   const items = q.data?.pages.flatMap((p) => p.items) ?? [];
   if (q.isLoading) return <Loading />;
-  if (q.error) return <ErrorBox onRetry={() => q.refetch()} />;
+  if (q.error && !q.data) return <ErrorBox onRetry={() => q.refetch()} />;
   return (
     <FlatList
       style={{ flex: 1, backgroundColor: t.bg }}

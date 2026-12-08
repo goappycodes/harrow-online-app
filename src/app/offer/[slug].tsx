@@ -30,7 +30,7 @@ export default function OfferSheet() {
   const codes = useOfferCodes(o?.subs ? [o.id] : []);
   const code = o ? o.code ?? codes.data?.codes?.[String(o.id)] ?? null : null;
   if (q.isLoading) return <Loading style={{ flex: 1, backgroundColor: t.card }} />;
-  if (q.error || !o) return <View style={{ flex: 1, backgroundColor: t.card }}><ErrorBox onRetry={() => q.refetch()} /></View>;
+  if (!o) return <View style={{ flex: 1, backgroundColor: t.card }}><ErrorBox onRetry={() => q.refetch()} /></View>;
   return (
     <ScrollView style={{ flex: 1, backgroundColor: t.card }} contentContainerStyle={{ padding: GUTTER, paddingTop: 22, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
       <Pressable onPress={() => { router.back(); go(bizPath(o.biz)); }} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>

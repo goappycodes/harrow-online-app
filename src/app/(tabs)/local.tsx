@@ -53,7 +53,7 @@ export default function Local() {
         ) : null}
         <Sec>
           <SecH title={areaName ? `In ${areaName}` : 'Around Harrow'} sub={list.data ? `${list.data.total} places` : undefined} link={area ? 'See all' : undefined} onLink={() => go(`/category/all?area=${area}`)} />
-          {list.isLoading ? <Loading /> : list.error ? <ErrorBox onRetry={() => list.refetch()} /> : list.data?.items.length ? (
+          {list.isLoading ? <Loading /> : list.error && !list.data ? <ErrorBox onRetry={() => list.refetch()} /> : list.data?.items.length ? (
             <List>{list.data.items.map((b, i, a) => <BizRow key={b.id} b={b} last={i === a.length - 1} />)}</List>
           ) : <Empty icon="shop" lines={['No businesses listed here yet.']} />}
         </Sec>

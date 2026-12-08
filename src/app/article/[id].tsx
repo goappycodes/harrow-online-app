@@ -45,7 +45,7 @@ function Article() {
         </View>
       }><View style={{ flex: 1 }} /></Bar>
       <View style={{ height: 2, backgroundColor: t.line }}><View style={{ height: 2, width: `${progress * 100}%`, backgroundColor: t.red }} /></View>
-      {q.isLoading ? <Loading /> : q.error || !a ? <ErrorBox onRetry={() => q.refetch()} /> : (
+      {q.isLoading ? <Loading /> : !a ? <ErrorBox onRetry={() => q.refetch()} /> : (
         <ScrollView
           style={{ flex: 1 }}
           scrollEventThrottle={32}

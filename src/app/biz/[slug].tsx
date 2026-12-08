@@ -19,7 +19,7 @@ export default function BizScreen() {
   const t = useTheme();
   const q = useBiz(String(slug));
   if (q.isLoading) return <Loading style={{ flex: 1, backgroundColor: t.bg }} />;
-  if (q.error || !q.data) return <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: 80 }}><ErrorBox onRetry={() => q.refetch()} /></View>;
+  if (!q.data) return <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: 80 }}><ErrorBox onRetry={() => q.refetch()} /></View>;
   const b = q.data;
   const place = () => directions({ lat: b.lat, lng: b.lng, address: b.address, name: b.name });
   const happenings = [...b.events, ...b.classes];

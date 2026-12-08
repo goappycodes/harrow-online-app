@@ -36,6 +36,7 @@ src/
     source.ts          the DataSource interface every screen reads through
     types.ts           Story, Article, Happening (event or class), Offer, Biz, ...
     hooks.ts           React Query hooks (one cache; pull to refresh refetches)
+    cache.ts           the query client, saved on the phone (open instantly, works offline), prefetching
     sample.ts          the prototype's sample content as a DataSource (EXPO_PUBLIC_DATA=sample)
   components/          ui.tsx (kit), cards.tsx (story/event/offer/business cards), screen.tsx, happening.tsx, ...
   lib/                 push.ts, account.ts, subscribe.ts, actions.ts (call, maps, calendar, share), format.ts
@@ -55,7 +56,7 @@ Code: `goappycodes/harrow-online-website`, `Newspaper-child/inc/ho-app-api.php` 
 | Method | Route | What it returns |
 |---|---|---|
 | GET | `/app/config` | Sections (with their push topic), support amounts and Stripe links, newsletter editions, contact, social, About pages, topics |
-| GET | `/app/front` | `{ updated, breaking, items[30] }`: the front page in order |
+| GET | `/app/front` | `{ updated, breaking, items[30] }`: the front page in order. Each story card has `image` (768px) and `thumb` (300px) |
 | GET | `/app/posts?section=&page=&per_page=&q=&exclude=` | `{ items, page, pages, total }`: a section, Latest, or a search |
 | GET | `/app/posts/{id}` | An article: `blocks` (p, h, quote, list, img, embed; text runs with bold, italic, links), author, related, more, next |
 | POST | `/app/devices` | `{ token, platform, topics[] }`: registers an Expo push token and its alert topics |
@@ -89,6 +90,36 @@ Added for the app, in `goappycodes/harrowonline`, `wp-local/hub/wp-content/theme
 
 The token is sent as `Authorization: Bearer hubapp_…` and also as `X-Hub-Token` (some hosts drop `Authorization`).
 It only works on REST requests and never changes the website's cookie sign-in. Tokens are stored hashed in user meta.
+
+## Speed and caching
+
+The app should open straight onto content and never wait on the network for something it has already seen.
+
+**On the phone** (`src/data/cache.ts`):
+
+- Every public answer (news, articles, What's On, offers, businesses, sections) is saved in AsyncStorage (`ho-cache`)
+  for 7 days. On launch the app shows the saved copy at once (the splash waits the few ms it takes to read), then
+  refreshes anything stale in the background. Nothing about the signed-in person is saved there.
+- Each hook's `staleTime` (`src/data/hooks.ts`) says how long an answer counts as fresh: front page 2 min, articles
+  5 min, sections and categories 6 h. Coming back to the app refreshes stale screens; pull to refresh forces it.
+- Offline: requests wait for the connection (NetInfo) and run when it's back; a failed refresh keeps the saved copy on
+  screen (screens show the error box only when they have nothing at all).
+- After the front page loads, the top 8 stories, the featured businesses and the Businesses list are fetched in the
+  background, so opening them is instant.
+- Pictures: expo-image with `cachePolicy="memory-disk"`; story rows use the 300px `thumb` (about 20 KB instead of 90 KB).
+- The saved copy is dropped when `version` in app.json changes or between live and sample data. Bump the version
+  when the shape of the cached data changes.
+- Debugging on web (dev builds): `__hoQC.getQueryCache().getAll()` in the browser console shows the cache.
+
+**On the servers** (measured 8 Dec 2026, from the server itself):
+
+- SiteGround's proxy cache serves repeat GETs in about 10 ms: the news routes send `Cache-Control: public` (front and
+  lists 60 s, article 120 s, config 300 s); Hub lists and detail pages are cached the same way.
+- On a miss, WordPress answers from transients: the news API's `ho_app_cached()` (cleared whenever a post is saved)
+  and the Hub's prebuilt search index. A miss costs about 100 to 200 ms.
+- Hub `events/whats-on` and `classes` are never cached (about 150 ms): the Hub sends no-cache for them on purpose
+  (owners' changes show straight away, featured classes change daily). The phone cache hides this.
+- Most of what is left is network distance to the London server, which the phone cache hides.
 
 ## Deploying the server side
 

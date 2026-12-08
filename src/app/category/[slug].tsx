@@ -18,7 +18,7 @@ export default function CategoryScreen() {
   return (
     <View style={{ flex: 1 }}>
       <Bar title={name} />
-      {q.isLoading ? <Loading /> : q.error ? <ErrorBox onRetry={() => q.refetch()} /> : (
+      {q.isLoading ? <Loading /> : q.error && !q.data ? <ErrorBox onRetry={() => q.refetch()} /> : (
         <Scroll onRefresh={() => q.refetch()}>
           <Sec style={{ paddingTop: 14 }}>
             <SecH title={`${q.data?.total ?? 0} places`} sub="From Harrow Online Hub" />

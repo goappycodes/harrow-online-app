@@ -61,7 +61,7 @@ const match = (e: Happening, f: string) =>
 function Events({ day, filter, q }: { day: string; filter: string; q: ReturnType<typeof useWhatsOn> }) {
   const today = todayISO();
   if (q.isLoading) return <Loading />;
-  if (q.error || !q.data) return <ErrorBox onRetry={() => q.refetch()} />;
+  if (!q.data) return <ErrorBox onRetry={() => q.refetch()} />;
   const groups = q.data.days.filter((d) => d.date >= day).map((d) => ({ date: d.date, items: d.items.filter((e) => match(e, filter)) })).filter((g) => g.items.length);
   const feat = q.data.featured[0];
   return (
@@ -93,7 +93,7 @@ function Classes() {
   const q = useClasses();
   const [age, setAge] = useState('All');
   if (q.isLoading) return <Loading />;
-  if (q.error || !q.data) return <ErrorBox onRetry={() => q.refetch()} />;
+  if (!q.data) return <ErrorBox onRetry={() => q.refetch()} />;
   const ages = ['All', ...Array.from(new Set(q.data.map((c) => c.age).filter(Boolean)))].slice(0, 8);
   const list = age === 'All' ? q.data : q.data.filter((c) => c.age === age);
   const byDay: Record<string, Happening[]> = {};

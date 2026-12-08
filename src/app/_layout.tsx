@@ -1,6 +1,7 @@
 import { Merriweather_400Regular, Merriweather_700Bold, Merriweather_700Bold_Italic, Merriweather_800ExtraBold, Merriweather_900Black } from '@expo-google-fonts/merriweather';
 import { OpenSans_400Regular, OpenSans_500Medium, OpenSans_600SemiBold, OpenSans_700Bold, OpenSans_800ExtraBold } from '@expo-google-fonts/open-sans';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { useIsRestoring } from '@tanstack/react-query';
+import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -10,25 +11,23 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ToastProvider } from '@/components/overlays';
+import { persistOptions, queryClient } from '@/data/cache';
 import { usePushListeners } from '@/lib/push';
 import { StoreProvider, useStore } from '@/state/store';
 import { ThemeProvider, useTheme } from '@/theme/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
-const queryClient = new QueryClient({
-  defaultOptions: { queries: { staleTime: 60_000, gcTime: 30 * 60_000, retry: 1, refetchOnWindowFocus: false } },
-});
-
 function Shell() {
   const t = useTheme();
   const { ready } = useStore();
+  const restoring = useIsRestoring(); // reading the saved cache from the phone (a few ms): keep the splash up meanwhile
   usePushListeners();
   const [fonts] = useFonts({
     Merriweather_400Regular, Merriweather_700Bold, Merriweather_700Bold_Italic, Merriweather_800ExtraBold, Merriweather_900Black,
     OpenSans_400Regular, OpenSans_500Medium, OpenSans_600SemiBold, OpenSans_700Bold, OpenSans_800ExtraBold,
   });
-  const loaded = fonts && ready;
+  const loaded = fonts && ready && !restoring;
   useEffect(() => {
     if (loaded) SplashScreen.hideAsync().catch(() => {});
   }, [loaded]);
@@ -51,7 +50,7 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
-        <QueryClientProvider client={queryClient}>
+        <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>
           <StoreProvider>
             <ThemeProvider>
               <ToastProvider>
@@ -59,7 +58,7 @@ export default function RootLayout() {
               </ToastProvider>
             </ThemeProvider>
           </StoreProvider>
-        </QueryClientProvider>
+        </PersistQueryClientProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

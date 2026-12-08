@@ -45,6 +45,7 @@ function story(x: J): Story {
     date: x.date,
     mins: x.mins ?? 2,
     image: img(x.image),
+    thumb: img(x.thumb),
     icon: 'news',
     tone: 'ink',
     author: x.author?.name ?? 'Harrow Online',

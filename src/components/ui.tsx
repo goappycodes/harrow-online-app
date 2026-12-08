@@ -306,7 +306,7 @@ export function Media({ img, tone = 'ink', icon = 'news', style, iconSize = 34, 
   if (url) {
     return (
       <View style={[{ overflow: 'hidden', backgroundColor: logo ? '#fff' : t.soft }, style]}>
-        <Image source={{ uri: url }} style={{ width: '100%', height: '100%' }} contentFit={logo ? 'contain' : 'cover'} transition={150} accessibilityLabel={typeof img === 'object' ? img?.alt : undefined} />
+        <Image source={{ uri: url }} recyclingKey={url} cachePolicy="memory-disk" style={{ width: '100%', height: '100%' }} contentFit={logo ? 'contain' : 'cover'} transition={150} accessibilityLabel={typeof img === 'object' ? img?.alt : undefined} />
       </View>
     );
   }

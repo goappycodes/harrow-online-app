@@ -52,7 +52,7 @@ export function StoryHero({ s }: { s: Story }) {
 /** A story row: text left, square picture right; `big` puts a wide picture on top with the summary. */
 export function StoryRow({ s, big, last }: { s: Story; big?: boolean; last?: boolean }) {
   const t = useTheme();
-  const thumb = <Media img={s.image} tone={s.tone} icon={s.icon} style={big ? { width: '100%', aspectRatio: 16 / 9, borderRadius: 10 } : { width: 92, height: 92, borderRadius: 10 }} />;
+  const thumb = <Media img={big ? s.image : s.thumb ?? s.image} tone={s.tone} icon={s.icon} style={big ? { width: '100%', aspectRatio: 16 / 9, borderRadius: 10 } : { width: 92, height: 92, borderRadius: 10 }} />;
   return (
     <Pressable onPress={() => go(storyPath(s))} style={({ pressed }) => [{ flexDirection: big ? 'column' : 'row', gap: 12, padding: 14, backgroundColor: pressed ? t.soft : t.card, borderBottomWidth: last ? 0 : StyleSheet.hairlineWidth, borderBottomColor: t.line }]}>
       {big ? thumb : null}

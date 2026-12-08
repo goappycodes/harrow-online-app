@@ -18,6 +18,7 @@ export type Story = {
   date: string;          // ISO
   mins: number;
   image: Img;
+  thumb?: Img;           // small (300px) copy for list rows
   tone?: Tone; icon?: IconName; // placeholder art when there is no photo
   author: string;
   breaking: boolean;

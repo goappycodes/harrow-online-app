@@ -1,11 +1,13 @@
 /** News tab: the front page (Top) and one list per news section, as on harrowonline.org. */
-import React, { useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
 import { BotwCard, BreakingBar, EventCard, HouseAd, NewsletterCard, OfferCard, StoryHero, StoryRow, SupportBox } from '@/components/cards';
 import { SectionList } from '@/components/section-list';
 import { BellBtn, go, Logo, Scroll, SearchBtn } from '@/components/screen';
 import { Bar, Chips, EndNote, ErrorBox, HScroll, Icon, List, Loading, Sans, Sec, SecH, SubNav } from '@/components/ui';
+import { prefetchAfterFront } from '@/data/cache';
 import { useBotw, useConfig, useFront, useOffers, useWhatsOn, useClasses } from '@/data/hooks';
 import type { Story } from '@/data/types';
 import { ago, longDate } from '@/lib/format';
@@ -38,8 +40,13 @@ function Front() {
   const offers = useOffers();
   const botw = useBotw();
   const nl = useSubscribe('app-front');
+  const qc = useQueryClient();
+  const ids = front.data?.items.map((s) => s.id).join(',');
+  useEffect(() => {
+    if (ids) prefetchAfterFront(qc, ids.split(','));
+  }, [ids, qc]);
   if (front.isLoading) return <Loading />;
-  if (front.error || !front.data) return <ErrorBox onRetry={() => front.refetch()} />;
+  if (!front.data) return <ErrorBox onRetry={() => front.refetch()} />;
   const { items, breaking, updated } = front.data;
   const [hero, ...rest] = items;
   // an event on over several days is listed under each day: show it once

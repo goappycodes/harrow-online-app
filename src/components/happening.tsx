@@ -15,7 +15,7 @@ export function HappeningScreen({ q }: { q: { data?: HappeningDetail; isLoading:
   const t = useTheme();
   const toast = useToast();
   if (q.isLoading) return <Loading style={{ flex: 1, backgroundColor: t.bg }} />;
-  if (q.error || !q.data) return <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: 80 }}><ErrorBox onRetry={q.refetch} /></View>;
+  if (!q.data) return <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: 80 }}><ErrorBox onRetry={q.refetch} /></View>;
   const { item: e, more, biz } = q.data;
   const isClass = e.kind === 'class';
   const free = e.free || /free/i.test(e.price);

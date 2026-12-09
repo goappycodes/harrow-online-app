@@ -31,12 +31,15 @@ function story(n: RawNews): Story {
   };
 }
 
+/** The prototype places sample businesses on a 100×100 sketch of Harrow: spread them over the borough's real box. */
+const gridToLatLng = (m?: number[]) => (m ? { lat: 51.64 - m[1]! * 0.0009, lng: -0.42 + m[0]! * 0.0015 } : { lat: null, lng: null });
+
 function biz(b: RawBiz): Biz {
   return {
     id: b.id, slug: b.id, name: b.name, sub: b.sub, category: b.cat, categorySlug: slug(b.cat), area: b.area,
     tier: b.tier as Biz['tier'], verified: true, botw: !!b.botw, images: (b.imgs ?? []).map((f) => IMG + f), logo: null,
     icon: b.icon as IconName, tone: b.tone as Tone, openLabel: b.open, isOpen: b.isOpen, phone: b.phone, tel: b.phone,
-    address: b.addr, website: 'https://harrowonline.org/hub/', lat: null, lng: null, tagline: b.about, url: 'https://harrowonline.org/hub/',
+    address: b.addr, website: 'https://harrowonline.org/hub/', ...gridToLatLng(b.map), tagline: b.about, url: 'https://harrowonline.org/hub/',
   };
 }
 const BIZ = (RAW.BIZ as RawBiz[]).map(biz);
@@ -162,5 +165,11 @@ export const sample: DataSource = {
     const offers = OFFERS.filter((o) => hit(o.title + o.biz.name)).slice(0, 4);
     return wait({ businesses, events, offers, total: businesses.length + events.length + offers.length });
   },
+  mapPins: () => wait({
+    pins: BIZ.filter((b) => b.lat !== null).map((b) => ({ slug: b.slug, name: b.name, cat: b.categorySlug, area: slug(b.area), lat: b.lat!, lng: b.lng!, rank: b.tier === 'basic' ? 1 : 2 })),
+    cats: Object.fromEntries(BIZ.map((b) => [b.categorySlug, { name: b.category, icon: b.icon, parent: '' }])),
+    areas: Object.fromEntries(BIZ.map((b) => [slug(b.area), b.area])),
+  }),
+  report: () => wait({ ok: true, message: 'Sample mode: nothing was sent', errors: {} }),
   subscribe: () => wait({ ok: true, message: 'Check your inbox to confirm (sample mode: nothing was sent)' }),
 };

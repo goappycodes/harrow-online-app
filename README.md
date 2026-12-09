@@ -27,6 +27,8 @@ src/
     (tabs)/            News (index), What's On, Offers, Businesses (local), More
     article/[id]       article reader: native text blocks, text size / font / sepia, Next story
     event/ class/ biz/ offer/[slug] (sheet), section/ category/
+    map                businesses on a map (area / category filters, tap a pin), from Businesses and category pages
+    report             report a problem with a listing (from a business page, or More)
     search, notifications, alerts, newsletters, support, tip, sign-in, account, add, claim, advertise, reader, onboarding
   api/
     http.ts            fetch wrapper, the two API base URLs, auth headers
@@ -38,7 +40,8 @@ src/
     hooks.ts           React Query hooks (one cache; pull to refresh refetches)
     cache.ts           the query client, saved on the phone (open instantly, works offline), prefetching
     sample.ts          the prototype's sample content as a DataSource (EXPO_PUBLIC_DATA=sample)
-  components/          ui.tsx (kit), cards.tsx (story/event/offer/business cards), screen.tsx, happening.tsx, ...
+  components/          ui.tsx (kit), cards.tsx (story/event/offer/business cards), screen.tsx, happening.tsx,
+                       pin-map.tsx (react-native-maps) / pin-map.web.tsx (Leaflet + OpenStreetMap for the web build), ...
   lib/                 push.ts, account.ts, subscribe.ts, actions.ts (call, maps, calendar, share), format.ts
   state/store.tsx      settings kept on the phone (AsyncStorage) and the two credentials (SecureStore)
   theme/               brand tokens (same as the prototype's app.css), light / dark / sepia
@@ -74,7 +77,7 @@ deleted.
 The app uses the Hub's existing public API (the same endpoints the Hub's own pages use): `events/whats-on`,
 `events/{slug}`, `classes`, `classes/{slug}`, `offers`, `offers/{slug}`, `businesses`, `businesses/{slug}`,
 `businesses/featured`, `botw/current`, `categories`, `areas`, `search`, `newsletter/subscribe`, `account/me`,
-`submissions/recent`.
+`submissions/recent`, `reports` (POST: report a problem with a listing, the same as the web form).
 
 Added for the app, in `goappycodes/harrowonline`, `wp-local/hub/wp-content/themes/harrow-hub/app/modules/app/` and
 `app/setup/app.php`:
@@ -87,6 +90,7 @@ Added for the app, in `goappycodes/harrowonline`, `wp-local/hub/wp-content/theme
 | POST | `/app/unlock` | `{ email }`: emails a newsletter subscriber a 6-digit code (30 minutes, 5 tries) |
 | POST | `/app/unlock/verify` | `{ email, code }` → `{ ok, reader, until }`: the signed reader value for subscriber-only offers |
 | GET | `/app/codes?offers=1,2` | Subscriber-only offer codes for the reader (`X-Hub-Reader`) or the signed-in account |
+| GET | `/app/map` | Every business with a place on the map (about 2,600, 70 KB compressed): rows `[slug, name, cat, area, lat×1e5, lng×1e5, rank]`, plus category and area names. Rebuilt when a listing changes |
 
 The token is sent as `Authorization: Bearer hubapp_…` and also as `X-Hub-Token` (some hosts drop `Authorization`).
 It only works on REST requests and never changes the website's cookie sign-in. Tokens are stored hashed in user meta.
@@ -107,8 +111,8 @@ The app should open straight onto content and never wait on the network for some
 - After the front page loads, the top 8 stories, the featured businesses and the Businesses list are fetched in the
   background, so opening them is instant.
 - Pictures: expo-image with `cachePolicy="memory-disk"`; story rows use the 300px `thumb` (about 20 KB instead of 90 KB).
-- The saved copy is dropped when `version` in app.json changes or between live and sample data. Bump the version
-  when the shape of the cached data changes.
+- The saved copy is dropped when `CACHE_VERSION` (cache.ts) or `version` in app.json changes, or between live and
+  sample data. Raise `CACHE_VERSION` when the shape of the cached data changes.
 - Debugging on web (dev builds): `__hoQC.getQueryCache().getAll()` in the browser console shows the cache.
 
 **On the servers** (measured 8 Dec 2026, from the server itself):
@@ -137,12 +141,16 @@ The app should open straight onto content and never wait on the network for some
 2. Apple Developer and Google Play accounts for Harrow Online. Bundle id and package are `org.harrowonline.app`.
 3. iOS push: `eas credentials` (APNs key). Android push: FCM credentials uploaded to EAS.
 4. Check the icon (`assets/images/icon.png`, made from the Harrow Online symbol) and the splash screen on real phones.
+5. **Google Maps API key for Android** (Maps SDK for Android, restricted to `org.harrowonline.app`): add it to
+   `app.json` as `android.config.googleMaps.apiKey`. Without it the Android build shows a blank map. iOS uses Apple
+   Maps and needs no key; Expo Go needs none either.
 
-## Status (8 Dec 2026)
+## Status (9 Dec 2026)
 
 Done and working against the live sites: every screen in the prototype; news front page, sections, articles, search;
 What's On, classes, offers, businesses, Business of the Week, categories, areas, Hub search; newsletter sign-up;
-subscriber-only offer codes unlocked by email; Hub sign-in and the business account (listing, plan, review state of
+subscriber-only offer codes unlocked by email; the businesses map and the business page map; reporting a problem
+with a listing; Hub sign-in and the business account (listing, plan, review state of
 offers, events and classes); alert settings and push registration; notifications inbox; text settings; dark mode;
 onboarding.
 

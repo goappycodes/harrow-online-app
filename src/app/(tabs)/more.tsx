@@ -73,6 +73,7 @@ export default function More() {
         <GroupH>Get in touch</GroupH>
         <Cells>
           <Cell icon="camera" color={t.red} title="Send us a story" sub={config?.contact.newsroom ?? 'news@harrowonline.org'} onPress={() => go('/tip')} />
+          <Cell icon="info" color="#B8860B" title="Report a problem with a listing" sub="Wrong details, closed, moved or a duplicate" onPress={() => go('/report')} />
           <Cell icon="mail" color="#6B6B6B" title="Contact us" onPress={() => openWeb(config?.contact.form)} external />
           {(config?.social ?? []).map((s) => <Cell key={s.key} icon={s.key === 'whatsapp' ? 'phone' : 'globe'} color={s.key === 'whatsapp' ? '#1E7B3C' : '#1F4E8C'} title={s.name} onPress={() => openWeb(s.url)} external />)}
         </Cells>

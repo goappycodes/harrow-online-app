@@ -4,8 +4,8 @@ import React from 'react';
 import { View } from 'react-native';
 
 import { BizRow } from '@/components/cards';
-import { Scroll } from '@/components/screen';
-import { Bar, Empty, EndNote, ErrorBox, List, Loading, Sec, SecH } from '@/components/ui';
+import { go, Scroll } from '@/components/screen';
+import { Bar, Empty, EndNote, ErrorBox, IconBtn, List, Loading, Sec, SecH } from '@/components/ui';
 import { useAreas, useBusinesses, useCategories } from '@/data/hooks';
 
 export default function CategoryScreen() {
@@ -17,7 +17,7 @@ export default function CategoryScreen() {
   const name = cat ? cats.data?.find((c) => c.slug === cat)?.name ?? 'Businesses' : areas.data?.find((a) => a.slug === area)?.name ?? 'Businesses';
   return (
     <View style={{ flex: 1 }}>
-      <Bar title={name} />
+      <Bar title={name} right={<IconBtn name="map" label="Map" onPress={() => go(`/map?${cat ? `cat=${cat}` : ''}${area ? `&area=${area}` : ''}`)} />} />
       {q.isLoading ? <Loading /> : q.error && !q.data ? <ErrorBox onRetry={() => q.refetch()} /> : (
         <Scroll onRefresh={() => q.refetch()}>
           <Sec style={{ paddingTop: 14 }}>

@@ -4,7 +4,7 @@
  * in src/data/types.ts, so screens never see the raw responses.
  */
 import { ICONS, type IconName } from '@/components/icons';
-import type { Config, DataSource, Front, HappeningDetail, HubSearch, Page, WhatsOn } from '@/data/source';
+import type { Config, DataSource, Front, HappeningDetail, HubSearch, MapData, Page, WhatsOn } from '@/data/source';
 import type { Area, Article, Biz, BizDetail, Category, Happening, Img, Offer, Story } from '@/data/types';
 import { decode } from '@/lib/format';
 import { hub, news } from './http';
@@ -302,6 +302,27 @@ export const live: DataSource = {
     if (rb?.results?.kind === 'businesses') take('businesses', rb.results.items ?? []);
     out.businesses = out.businesses.filter((b, i, a) => a.findIndex((x) => x.slug === b.slug) === i).slice(0, 12);
     return out;
+  },
+
+  async mapPins() {
+    const r = await hub<J>('/app/map');
+    const cats: MapData['cats'] = {};
+    for (const [k, v] of Object.entries((r.cats ?? {}) as Record<string, [string, string, string]>)) cats[k] = { name: decode(v[0] ?? ''), icon: icon(v[1]), parent: v[2] ?? '' };
+    const areas: MapData['areas'] = {};
+    for (const [k, v] of Object.entries((r.areas ?? {}) as Record<string, string>)) areas[k] = decode(v);
+    // rows: [slug, name, cat, area, lat×1e5, lng×1e5, rank]
+    const pins = ((r.items ?? []) as [string, string, string, string, number, number, number][]).map(([slug, name, cat, area, la, ln, rank]) => ({ slug, name: decode(name), cat, area, lat: la / 1e5, lng: ln / 1e5, rank }));
+    return { pins, cats, areas };
+  },
+
+  async report(input) {
+    try {
+      const r = await hub<{ ok: boolean; message: string }>('/reports', { body: input });
+      return { ok: !!r.ok, message: text(r.message), errors: {} };
+    } catch (e) {
+      const body = (e as { body?: { message?: string; errors?: Record<string, string> } }).body;
+      return { ok: false, message: text(body?.message) || 'Couldn’t send that just now. Try again.', errors: body?.errors ?? {} };
+    }
   },
 
   async subscribe(email, editions, source) {

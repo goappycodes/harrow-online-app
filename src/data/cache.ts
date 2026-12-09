@@ -7,7 +7,7 @@
  *   - On the phone (AsyncStorage, key `ho-cache`): only public content (PUBLIC below), never anything about the
  *     signed-in person (account, submissions, offer codes). Kept for MAX_AGE; detail pages are capped at
  *     MAX_DETAILS (newest kept) and long lists at their first MAX_PAGES pages, so the saved copy stays small.
- *   - The saved copy is thrown away when the app version or the data source (live / sample) changes (`buster`).
+ *   - The saved copy is thrown away when CACHE_VERSION, the app version or the data source (live / sample) changes.
  *   - Offline (NetInfo): fetches wait instead of failing, and run as soon as the phone is back online.
  *   - Coming back to the app (AppState): anything stale on screen refreshes.
  *
@@ -28,9 +28,11 @@ const DAY = 24 * 60 * 60_000;
 const MAX_AGE = 7 * DAY;
 const MAX_DETAILS = 40;
 const MAX_PAGES = 2;
+/** Raise when what's saved changes shape (or a saved copy must be thrown away): phones start afresh. */
+const CACHE_VERSION = 2;
 
 /** Query keys (first part) saved on the phone. Searches and anything per person are left out. */
-const PUBLIC = new Set(['config', 'front', 'stories', 'article', 'whatson', 'classes', 'event', 'class', 'offers', 'offer', 'businesses', 'featured', 'botw', 'biz', 'categories', 'areas']);
+const PUBLIC = new Set(['config', 'front', 'stories', 'article', 'whatson', 'classes', 'event', 'class', 'offers', 'offer', 'businesses', 'featured', 'botw', 'biz', 'categories', 'areas', 'map']);
 const DETAIL = new Set(['article', 'event', 'class', 'offer', 'biz']);
 
 export const queryClient = new QueryClient({
@@ -63,9 +65,10 @@ function trim(client: Dehydrated) {
   client.clientState.queries = qs
     .filter((q) => !drop.has(q))
     .map((q) => {
-      const d = q.state.data as { pages?: unknown[]; pageParams?: unknown[] } | undefined;
-      if (!d?.pages || d.pages.length <= MAX_PAGES) return q;
-      return { ...q, state: { ...q.state, data: { pages: d.pages.slice(0, MAX_PAGES), pageParams: d.pageParams?.slice(0, MAX_PAGES) } } };
+      // only paged lists (useInfiniteQuery: { pages, pageParams }); other answers may have a `pages` field of their own
+      const d = q.state.data as { pages?: unknown; pageParams?: unknown } | undefined;
+      if (!Array.isArray(d?.pages) || !Array.isArray(d?.pageParams) || d.pages.length <= MAX_PAGES) return q;
+      return { ...q, state: { ...q.state, data: { pages: d.pages.slice(0, MAX_PAGES), pageParams: d.pageParams.slice(0, MAX_PAGES) } } };
     });
   return client;
 }
@@ -80,7 +83,7 @@ const persister = createAsyncStoragePersister({
 export const persistOptions: Omit<PersistQueryClientOptions, 'queryClient'> = {
   persister,
   maxAge: MAX_AGE,
-  buster: `${Constants.expoConfig?.version ?? '0'}|${process.env.EXPO_PUBLIC_DATA ?? 'live'}`,
+  buster: `${CACHE_VERSION}|${Constants.expoConfig?.version ?? '0'}|${process.env.EXPO_PUBLIC_DATA ?? 'live'}`,
   dehydrateOptions: {
     shouldDehydrateQuery: (q) => q.state.status === 'success' && PUBLIC.has(String(q.queryKey[0])),
   },

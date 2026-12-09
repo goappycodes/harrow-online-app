@@ -33,4 +33,5 @@ export const useBotw = () => useQuery({ queryKey: ['botw'], queryFn: () => data.
 export const useBiz = (slug: string) => useQuery({ queryKey: ['biz', slug], queryFn: () => data.biz(slug), enabled: !!slug });
 export const useCategories = () => useQuery({ queryKey: ['categories'], queryFn: () => data.categories(), staleTime: 6 * H });
 export const useAreas = () => useQuery({ queryKey: ['areas'], queryFn: () => data.areas(), staleTime: 6 * H });
+export const useMapPins = () => useQuery({ queryKey: ['map'], queryFn: () => data.mapPins(), staleTime: 6 * H });
 export const useSearchHub = (q: string) => useQuery({ queryKey: ['searchHub', q], queryFn: () => data.searchHub(q), enabled: q.length > 1 });

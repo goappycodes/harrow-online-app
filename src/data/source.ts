@@ -25,6 +25,31 @@ export type OfferDetail = { offer: Offer; more: Offer[] };
 export type HubSearch = { businesses: Biz[]; events: Happening[]; offers: Offer[]; total: number };
 export type SubscribeResult = { ok: boolean; message: string };
 
+/** A business as a map pin (Hub GET /app/map), best first. rank: 2 featured, 1 claimed, 0 not claimed. */
+export type MapPin = { slug: string; name: string; cat: string; area: string; lat: number; lng: number; rank: number };
+export type MapData = { pins: MapPin[]; cats: Record<string, { name: string; icon: string; parent: string }>; areas: Record<string, string> };
+
+/** "Report a problem with a listing" (Hub POST /reports): the web form's fields. */
+export const REPORT_PROBLEMS = [
+  { key: 'wrong-details', label: 'Wrong details' },
+  { key: 'closed', label: 'Closed permanently' },
+  { key: 'moved', label: 'Moved' },
+  { key: 'duplicate', label: 'Duplicate listing' },
+  { key: 'remove', label: 'Removal request' },
+] as const;
+export const REPORT_RELATIONS = [
+  { key: 'owner', label: 'I own or manage it' },
+  { key: 'staff', label: 'I work there' },
+  { key: 'customer', label: 'Customer or neighbour' },
+  { key: 'named', label: 'It shows my personal details' },
+  { key: 'other', label: 'Other' },
+] as const;
+export type ReportInput = {
+  listing?: string; about?: string; problem: string; details: string; new_address?: string; new_postcode?: string;
+  duplicate_of?: string; reporter_name: string; email: string; relationship: string;
+};
+export type ReportResult = { ok: boolean; message: string; errors: Record<string, string> };
+
 export interface DataSource {
   kind: 'sample' | 'live';
   config(): Promise<Config>;
@@ -48,6 +73,11 @@ export interface DataSource {
   categories(): Promise<Category[]>;
   areas(): Promise<Area[]>;
   searchHub(q: string): Promise<HubSearch>;
+
+  /** Every business with a place on the map. */
+  mapPins(): Promise<MapData>;
+  /** Report a problem with a listing (or, without `listing`, with whatever `about` names). */
+  report(r: ReportInput): Promise<ReportResult>;
 
   /** Sign up to the newsletter (Beehiiv) with the chosen editions. */
   subscribe(email: string, editions: string[], source: string): Promise<SubscribeResult>;

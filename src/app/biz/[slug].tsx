@@ -5,6 +5,7 @@ import React from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
 import { EventRows, HouseAd, offerPath, OpenLine } from '@/components/cards';
+import { PinMap } from '@/components/pin-map';
 import { Actions, CtaBar, DetailCard, DetailHero, DSec, go } from '@/components/screen';
 import { Badge, Btn, EndNote, ErrorBox, Icon, IconBtn, LinkText, Loading, Media, Meta, Sans, Serif } from '@/components/ui';
 import { useBiz } from '@/data/hooks';
@@ -92,6 +93,11 @@ export default function BizScreen() {
             </DSec>
           ) : null}
           <DSec title="Find us">
+            {b.lat && b.lng ? (
+              <Pressable onPress={place} accessibilityRole="button" accessibilityLabel={`Directions to ${b.name}`} style={{ height: 170, borderRadius: 12, overflow: 'hidden', marginBottom: 12 }}>
+                <PinMap still center={{ lat: b.lat, lng: b.lng }} markers={[{ id: b.slug, lat: b.lat, lng: b.lng, title: b.name, hot: true }]} />
+              </Pressable>
+            ) : null}
             {b.address ? <Sans size={14} color={t.text} style={{ marginBottom: 10 }}>{b.address}</Sans> : null}
             <Btn kind="line" icon="nav" label="Directions in Maps" block onPress={place} />
             {b.phone ? <Sans size={13} color={t.muted} style={{ marginTop: 10 }}>{b.phone}</Sans> : null}
@@ -105,7 +111,7 @@ export default function BizScreen() {
           ) : null}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14, marginTop: 18, paddingTop: 16 }}>
             <LinkText small label="Is this your business? Claim it free" onPress={() => go(`/claim?biz=${b.slug}`)} />
-            <LinkText small label="Report a problem" onPress={() => openWeb(`${b.url}#report`)} />
+            <LinkText small label="Report a problem" onPress={() => go(`/report?listing=${encodeURIComponent(b.slug)}&name=${encodeURIComponent(b.name)}`)} />
           </View>
         </DetailCard>
         <HouseAd v={1} />

@@ -4,7 +4,7 @@ import { Pressable, View } from 'react-native';
 
 import { BizCard, BizRow, BotwCard, HouseAd } from '@/components/cards';
 import { BellBtn, go, Scroll } from '@/components/screen';
-import { Bar, Cell, Cells, Chips, EndNote, Empty, ErrorBox, HScroll, Icon, List, Loading, Sans, Sec, SecH, SubNav } from '@/components/ui';
+import { Bar, Cell, Cells, Chips, EndNote, Empty, ErrorBox, HScroll, Icon, IconBtn, List, Loading, Sans, Sec, SecH, SubNav } from '@/components/ui';
 import { useAreas, useBotw, useBusinesses, useCategories, useFeatured } from '@/data/hooks';
 import { useTheme } from '@/theme/theme';
 import { GUTTER } from '@/theme/tokens';
@@ -20,7 +20,7 @@ export default function Local() {
   const areaName = areas.data?.find((a) => a.slug === area)?.name;
   return (
     <View style={{ flex: 1 }}>
-      <Bar back={false} left clean title="Businesses" right={<BellBtn />} />
+      <Bar back={false} left clean title="Businesses" right={<View style={{ flexDirection: 'row' }}><IconBtn name="map" label="Map" onPress={() => go(area ? `/map?area=${area}` : '/map')} /><BellBtn /></View>} />
       <SubNav>
         <Pressable onPress={() => go('/search?scope=hub')} style={{ marginHorizontal: GUTTER, flexDirection: 'row', alignItems: 'center', gap: 8, height: 42, borderRadius: 12, paddingHorizontal: 12, backgroundColor: t.soft }}>
           <Icon name="search" size={18} color={t.muted} />

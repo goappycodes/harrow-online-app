@@ -1,4 +1,4 @@
-/** More tab: account, alerts, reading settings, contact, business pages and About pages from harrowonline.org. */
+/** You (the profile button on every tab): account, alerts, reading settings, contact, business pages and About pages from harrowonline.org. */
 import Constants from 'expo-constants';
 import React from 'react';
 import { Pressable, View } from 'react-native';
@@ -13,7 +13,7 @@ import { unreadCount, useStore } from '@/state/store';
 import { useTheme } from '@/theme/theme';
 import { GUTTER, R } from '@/theme/tokens';
 
-export default function More() {
+export default function You() {
   const t = useTheme();
   const { inbox, theme, set } = useStore();
   const { data: config } = useConfig();
@@ -22,7 +22,7 @@ export default function More() {
   const me = account.data;
   return (
     <View style={{ flex: 1 }}>
-      <Bar back={false} left clean title="More" right={<BellBtn />} />
+      <Bar title="You" right={<BellBtn />} />
       <Scroll>
         <Pressable onPress={() => go('/support')} style={{ marginHorizontal: GUTTER, marginTop: 16, flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: R.lg, backgroundColor: t.red }}>
           <Icon name="heart" size={28} color="#fff" />
@@ -49,6 +49,12 @@ export default function More() {
           )}
         </Cells>
 
+        <GroupH>Newsletter</GroupH>
+        <Cells>
+          <Cell icon="mail" color={t.red} title="Today’s issue" sub="The latest Daily News, as it went out" onPress={() => go('/today')} chevron />
+          <Cell icon="list" color={t.ink} title="Past issues" sub="Every Daily News, Weekend and Business issue" onPress={() => go('/issues')} chevron />
+        </Cells>
+
         <GroupH>Notifications</GroupH>
         <Cells>
           <Cell icon="bell" color={t.red} title="Notifications" right={unread ? <Count n={unread} /> : undefined} onPress={() => go('/notifications')} />
@@ -72,9 +78,9 @@ export default function More() {
 
         <GroupH>Get in touch</GroupH>
         <Cells>
-          <Cell icon="camera" color={t.red} title="Send us a story" sub={config?.contact.newsroom ?? 'news@harrowonline.org'} onPress={() => go('/tip')} />
+          <Cell icon="camera" color={t.red} title="Send us a story" sub={config?.contact?.newsroom ?? 'news@harrowonline.org'} onPress={() => go('/tip')} />
           <Cell icon="info" color="#B8860B" title="Report a problem with a listing" sub="Wrong details, closed, moved or a duplicate" onPress={() => go('/report')} />
-          <Cell icon="mail" color="#6B6B6B" title="Contact us" onPress={() => openWeb(config?.contact.form)} external />
+          <Cell icon="mail" color="#6B6B6B" title="Contact us" onPress={() => openWeb(config?.contact?.form)} external />
           {(config?.social ?? []).map((s) => <Cell key={s.key} icon={s.key === 'whatsapp' ? 'phone' : 'globe'} color={s.key === 'whatsapp' ? '#1E7B3C' : '#1F4E8C'} title={s.name} onPress={() => openWeb(s.url)} external />)}
         </Cells>
 

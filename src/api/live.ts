@@ -4,8 +4,8 @@
  * in src/data/types.ts, so screens never see the raw responses.
  */
 import { ICONS, type IconName } from '@/components/icons';
-import type { Config, DataSource, Front, HappeningDetail, HubSearch, MapData, Page, WhatsOn } from '@/data/source';
-import type { Area, Article, Biz, BizDetail, Category, Happening, Img, Offer, Story } from '@/data/types';
+import type { AlertSent, AlertVote, Config, DataSource, Front, HappeningDetail, HubSearch, MapData, Page, WhatsOn } from '@/data/source';
+import type { Area, Article, Biz, BizDetail, Category, Happening, Img, Issue, Offer, RoadAlert, Story } from '@/data/types';
 import { decode } from '@/lib/format';
 import { hub, news } from './http';
 
@@ -194,6 +194,19 @@ function searchOffer(x: J, cats: Record<string, string>, areas: Record<string, s
 
 /* ------------------------------------------------------------------ the DataSource */
 
+function roadAlert(a: J): RoadAlert {
+  return {
+    id: Number(a.id), type: a.type, label: decode(a.label ?? ''), icon: icon(a.icon, 'alert'), color: a.color ?? '#DF2028',
+    where: decode(a.where ?? ''), note: decode(a.note ?? ''), lat: Number(a.lat), lng: Number(a.lng),
+    at: a.at, ends: a.ends, confirms: Number(a.confirms ?? 1), checked: !!a.checked,
+  };
+}
+
+const issue = (i: J): Issue => ({
+  id: i.id, title: decode(i.title ?? ''), subtitle: decode(i.subtitle ?? ''), edition: i.edition ?? 'other', editionName: decode(i.edition_name ?? ''),
+  date: i.date, thumb: i.thumb ?? null, url: i.url ?? '',
+});
+
 export const live: DataSource = {
   kind: 'live',
 
@@ -323,6 +336,52 @@ export const live: DataSource = {
       const body = (e as { body?: { message?: string; errors?: Record<string, string> } }).body;
       return { ok: false, message: text(body?.message) || 'Couldn’t send that just now. Try again.', errors: body?.errors ?? {} };
     }
+  },
+
+  async nearby() {
+    const r = await hub<J>('/app/nearby');
+    return {
+      offers: ((r.offers ?? []) as J[]).map((o) => ({ ...offer(o), lat: o.location.lat, lng: o.location.lng })),
+      events: ((r.events ?? []) as J[]).map((e) => ({ ...happening(e), lat: e.location.lat, lng: e.location.lng })),
+    };
+  },
+
+  async alerts() {
+    const r = await hub<J>('/alerts');
+    return {
+      types: Object.entries((r.types ?? {}) as Record<string, J>).map(([key, t]) => ({ key, label: decode(t.label), icon: icon(t.icon, 'alert'), color: t.color })),
+      items: ((r.items ?? []) as J[]).map(roadAlert),
+    };
+  },
+
+  async sendAlert(input) {
+    try {
+      const r = await hub<J>('/alerts', { body: input, timeout: 45_000 });
+      return { ok: !!r.ok, status: r.status, message: text(r.message), errors: {}, checks: r.checks ?? [], alert: r.alert ? roadAlert(r.alert) : null } as AlertSent;
+    } catch (e) {
+      const body = (e as { body?: J }).body;
+      return { ok: false, status: 'error', message: text(body?.message) || 'Couldn’t send that just now. Try again.', errors: body?.errors ?? {}, checks: [], alert: null };
+    }
+  },
+
+  async voteAlert(id, answer, device) {
+    try {
+      const r = await hub<J>(`/alerts/${id}/vote`, { body: { answer, device } });
+      return { ok: !!r.ok, message: text(r.message), alert: r.alert ? roadAlert(r.alert) : null } as AlertVote;
+    } catch (e) {
+      const body = (e as { body?: J }).body;
+      return { ok: false, message: text(body?.message) || 'Couldn’t send that just now. Try again.', alert: null };
+    }
+  },
+
+  async issues(edition) {
+    const r = await hub<J>('/app/issues', { query: { edition } });
+    return { items: ((r.items ?? []) as J[]).map(issue), archive: r.archive ?? '' };
+  },
+
+  async issue(id) {
+    const r = await hub<J>(`/app/issues/${encodeURIComponent(id)}`);
+    return { ...issue(r), html: r.html ?? '' };
   },
 
   async subscribe(email, editions, source) {

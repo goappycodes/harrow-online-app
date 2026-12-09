@@ -45,6 +45,11 @@ export function BellBtn() {
   return <IconBtn name="bell" label="Notifications" badge={unreadCount(inbox)} onPress={() => go('/notifications')} />;
 }
 
+/** "You": the reader's settings, account, newsletters and the rest (what the More tab was). */
+export function YouBtn() {
+  return <IconBtn name="user" label="You and settings" onPress={() => go('/you')} />;
+}
+
 export function SearchBtn() {
   return <IconBtn name="search" label="Search" onPress={() => go('/search')} />;
 }

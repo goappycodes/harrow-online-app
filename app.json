@@ -63,7 +63,13 @@
         }
       ],
       "expo-font",
-      "expo-web-browser"
+      "expo-web-browser",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Used to show Local Offers and road alerts near you, and to place a road alert you report. Only while you use the app, and never stored."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

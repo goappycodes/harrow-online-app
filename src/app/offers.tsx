@@ -1,9 +1,9 @@
-/** Offers tab (= Hub /offers/): category chips; subscriber-only offers unlock with the reader's newsletter email. */
+/** All Local Offers (= Hub /offers/), from Nearby's Offers near me and the News tab: category chips; subscriber-only offers unlock with the reader's newsletter email. */
 import React, { useState } from 'react';
 import { View } from 'react-native';
 
 import { HouseAd, OfferCard } from '@/components/cards';
-import { BellBtn, go, Scroll, SearchBtn } from '@/components/screen';
+import { go, Scroll, SearchBtn } from '@/components/screen';
 import { Bar, Btn, Cell, Cells, Chips, EndNote, Empty, ErrorBox, Icon, Kicker, Loading, Sans, Sec, SecH, Serif, SubNav } from '@/components/ui';
 import { useOffers } from '@/data/hooks';
 import { useTheme } from '@/theme/theme';
@@ -19,7 +19,7 @@ export default function Offers() {
   const subs = (all.data?.items ?? []).filter((o) => o.subs).length;
   return (
     <View style={{ flex: 1 }}>
-      <Bar back={false} left clean title="Offers" right={<View style={{ flexDirection: 'row' }}><SearchBtn /><BellBtn /></View>} />
+      <Bar title="Local Offers" right={<SearchBtn />} />
       <SubNav><Chips small items={cats} value={cat} onChange={setCat} /></SubNav>
       {q.isLoading ? <Loading /> : q.error && !q.data ? <ErrorBox onRetry={() => q.refetch()} /> : (
         <Scroll onRefresh={() => Promise.all([q.refetch(), all.refetch()])}>

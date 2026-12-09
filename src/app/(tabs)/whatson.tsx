@@ -4,7 +4,7 @@ import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { EventCard, EventRows, HouseAd } from '@/components/cards';
-import { BellBtn, go, Scroll, SearchBtn } from '@/components/screen';
+import { BellBtn, go, Scroll, SearchBtn, YouBtn } from '@/components/screen';
 import { Bar, Cell, Cells, Chips, EndNote, Empty, ErrorBox, GroupH, HScroll, Loading, Sec, SecH, Seg, SubNav } from '@/components/ui';
 import { useClasses, useWhatsOn } from '@/data/hooks';
 import type { Happening } from '@/data/types';
@@ -27,7 +27,7 @@ export default function WhatsOn() {
   const has = new Set((q.data?.days ?? []).filter((d) => d.items.length).map((d) => d.date));
   return (
     <View style={{ flex: 1 }}>
-      <Bar back={false} left clean title="What’s On" right={<View style={{ flexDirection: 'row' }}><SearchBtn /><BellBtn /></View>} />
+      <Bar back={false} left clean title="What’s On" right={<View style={{ flexDirection: 'row' }}><SearchBtn /><BellBtn /><YouBtn /></View>} />
       <SubNav>
         <Seg items={[{ key: 'events', label: 'Events' }, { key: 'classes', label: 'Classes' }]} value={seg} onChange={(k) => setSeg(k as 'events' | 'classes')} />
         {seg === 'events' ? (

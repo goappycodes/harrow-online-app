@@ -7,7 +7,7 @@ import { addDays, todayISO } from '@/lib/format';
 import type { Tone } from '@/theme/tokens';
 import * as RAW from './sample-raw';
 import type { Config, DataSource } from './source';
-import type { Article, Biz, BizDetail, Happening, Offer, Story } from './types';
+import type { AlertType, Article, Biz, BizDetail, Happening, Issue, Offer, RoadAlert, Story } from './types';
 
 const IMG = 'https://harrowonline.org/hub/app/img/sample/';
 const img = (f?: string) => (f ? { url: IMG + f } : null);
@@ -67,6 +67,29 @@ function event(e: RawEvent): Happening {
   };
 }
 const EVENTS = (RAW.EVENTS as RawEvent[]).map(event);
+
+/* Nearby map: road alerts and newsletter issues, as in the prototype */
+const ALERT_TYPES: AlertType[] = [
+  ['accident', 'Accident', 'alert', '#DF2028'], ['police', 'Police check', 'flag', '#1F4E8C'], ['traffic', 'Heavy traffic', 'bus', '#E0A53A'],
+  ['closure', 'Road closed', 'close', '#141414'], ['works', 'Roadworks', 'wrench', '#B8860B'], ['hazard', 'Hazard on the road', 'alert', '#8A5A00'],
+  ['flood', 'Flooding', 'rain', '#2F9EA0'], ['transport', 'Bus or train problem', 'train', '#9B0058'],
+].map(([key, label, icon, color]) => ({ key: key!, label: label!, icon: icon as IconName, color: color! }));
+const SAMPLE_ALERTS: RoadAlert[] = ([
+  [1, 'traffic', 'Station Road, by College Road', [50, 53], 6, 12, 'Queues back to the Civic Centre because of the gas works.'],
+  [2, 'police', 'Kenton Road, near the pharmacy', [69, 55], 18, 4, 'Officers stopping cars heading east.'],
+  [3, 'accident', 'Uxbridge Road, Hatch End', [28, 19], 25, 7, 'Two cars, one lane blocked.'],
+  [4, 'flood', 'Rayners Lane underpass', [25, 74], 60, 3, 'Deep water on the left side after the rain.'],
+] as [number, string, string, number[], number, number, string][]).map(([id, type, where, map, mins, confirms, note]) => {
+  const t = ALERT_TYPES.find((x) => x.key === type)!;
+  const p = gridToLatLng(map);
+  return { id, type, label: t.label, icon: t.icon, color: t.color, where, note, lat: p.lat!, lng: p.lng!, at: new Date(Date.now() - mins * 60_000).toISOString(), ends: new Date(Date.now() + (120 - mins) * 60_000).toISOString(), confirms, checked: true };
+});
+const SAMPLE_ISSUES: Issue[] = [
+  ['d312', 'daily', 'Daily News', 'Harrow Daily News: 400 new trees, Station Road works and the lights plan', 0],
+  ['w46', 'weekend', 'The Weekend', '12 free things to do in Harrow this weekend', 2],
+  ['b45', 'business', 'Harrow Business', 'The bookshop that sold 9,000 books in a year', 5],
+  ['d311', 'daily', 'Daily News', 'Flu jabs, a robotics final and the Metropolitan line closure', 1],
+].map(([id, edition, editionName, title, ago]) => ({ id: id as string, edition: edition as string, editionName: editionName as string, title: title as string, subtitle: '', date: new Date(Date.now() - (ago as number) * 86400_000).toISOString(), thumb: null, url: 'https://harrowonlinenewsletter.beehiiv.com/' }));
 
 type RawClass = (typeof RAW.CLASSES)[number] & { img?: string; tone?: string; icon?: string };
 function klass(c: RawClass): Happening {
@@ -171,5 +194,24 @@ export const sample: DataSource = {
     areas: Object.fromEntries(BIZ.map((b) => [slug(b.area), b.area])),
   }),
   report: () => wait({ ok: true, message: 'Sample mode: nothing was sent', errors: {} }),
+  nearby: () => {
+    const at = (slugOf: string | null | undefined) => BIZ.find((b) => b.slug === slugOf && b.lat !== null);
+    return wait({
+      offers: OFFERS.flatMap((o) => { const b = at(o.biz.slug); return b ? [{ ...o, lat: b.lat!, lng: b.lng! }] : []; }),
+      events: EVENTS.flatMap((e) => { const b = at(e.bizSlug); return b ? [{ ...e, lat: b.lat!, lng: b.lng! }] : []; }),
+    });
+  },
+  alerts: () => wait({ types: ALERT_TYPES, items: SAMPLE_ALERTS }),
+  sendAlert: (a) => {
+    const t = ALERT_TYPES.find((x) => x.key === a.type) ?? ALERT_TYPES[0]!;
+    const alert: RoadAlert = { id: Date.now(), type: t.key, label: t.label, icon: t.icon, color: t.color, where: a.where, note: a.note, lat: a.lat, lng: a.lng, at: new Date().toISOString(), ends: new Date(Date.now() + 2 * 3600_000).toISOString(), confirms: 1, checked: true };
+    return new Promise((r) => setTimeout(() => r({ ok: true, status: 'posted', message: 'Sample mode: nothing was sent', errors: {}, checks: ['No bad language', 'No personal details or number plates', 'Looks like a real road alert', 'Not already on the map nearby'].map((label) => ({ label, ok: true })), alert }), 900));
+  },
+  voteAlert: (id) => wait({ ok: true, message: 'Sample mode: nothing was sent', alert: SAMPLE_ALERTS.find((a) => a.id === id) ?? null }),
+  issues: (edition) => wait({ items: SAMPLE_ISSUES.filter((i) => !edition || i.edition === edition), archive: 'https://harrowonlinenewsletter.beehiiv.com/archive' }),
+  issue: (id) => {
+    const i = SAMPLE_ISSUES.find((x) => x.id === id) ?? SAMPLE_ISSUES[0]!;
+    return wait({ ...i, html: `<!doctype html><html><body style="font-family:sans-serif;padding:20px"><h1>${i.title}</h1><p>${i.subtitle}</p><p>Sample mode: the real issue shows here as it went out by email.</p></body></html>` });
+  },
   subscribe: () => wait({ ok: true, message: 'Check your inbox to confirm (sample mode: nothing was sent)' }),
 };

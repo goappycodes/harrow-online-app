@@ -153,3 +153,24 @@ export type Submission = {
   line: string; note: string; needs_changes: boolean; mine: boolean;
   action: { label: string; url: string; icon: string } | null;
 };
+
+/** A readers' road alert on the Nearby map (Hub /alerts). */
+export type RoadAlert = {
+  id: number;
+  type: string;
+  label: string;          // "Heavy traffic"
+  icon: IconName;
+  color: string;
+  where: string;
+  note: string;
+  lat: number; lng: number;
+  at: string;             // ISO, reported
+  ends: string;           // ISO
+  confirms: number;
+  checked: boolean;       // read by the AI check
+};
+export type AlertType = { key: string; label: string; icon: IconName; color: string };
+
+/** A newsletter issue as it went out (Beehiiv), for Today and Past issues. */
+export type Issue = { id: string; title: string; subtitle: string; edition: 'daily' | 'weekend' | 'business' | string; editionName: string; date: string; thumb: string | null; url: string };
+export type IssuePage = Issue & { html: string };

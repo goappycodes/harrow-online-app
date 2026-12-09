@@ -5,7 +5,7 @@ import { View } from 'react-native';
 
 import { BotwCard, BreakingBar, EventCard, HouseAd, NewsletterCard, OfferCard, StoryHero, StoryRow, SupportBox } from '@/components/cards';
 import { SectionList } from '@/components/section-list';
-import { BellBtn, go, Logo, Scroll, SearchBtn } from '@/components/screen';
+import { BellBtn, go, Logo, Scroll, SearchBtn, YouBtn } from '@/components/screen';
 import { Bar, Chips, EndNote, ErrorBox, HScroll, Icon, List, Loading, Sans, Sec, SecH, SubNav } from '@/components/ui';
 import { prefetchAfterFront } from '@/data/cache';
 import { useBotw, useConfig, useFront, useOffers, useWhatsOn, useClasses } from '@/data/hooks';
@@ -22,7 +22,7 @@ export default function News() {
   const chips = [{ key: 'top', label: 'Top' }, ...(config?.sections ?? []).filter((s) => s.slug !== 'top').map((s) => ({ key: s.slug, label: s.name }))];
   return (
     <View style={{ flex: 1 }}>
-      <Bar back={false} clean right={<View style={{ flexDirection: 'row' }}><SearchBtn /><BellBtn /></View>}>
+      <Bar back={false} clean right={<View style={{ flexDirection: 'row' }}><SearchBtn /><BellBtn /><YouBtn /></View>}>
         <View style={{ flex: 1, paddingLeft: 6 }}><Logo /></View>
       </Bar>
       <SubNav><Chips items={chips} value={section} onChange={setSection} small /></SubNav>

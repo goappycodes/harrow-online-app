@@ -32,7 +32,7 @@ const MAX_PAGES = 2;
 const CACHE_VERSION = 2;
 
 /** Query keys (first part) saved on the phone. Searches and anything per person are left out. */
-const PUBLIC = new Set(['config', 'front', 'stories', 'article', 'whatson', 'classes', 'event', 'class', 'offers', 'offer', 'businesses', 'featured', 'botw', 'biz', 'categories', 'areas', 'map']);
+const PUBLIC = new Set(['config', 'front', 'stories', 'article', 'whatson', 'classes', 'event', 'class', 'offers', 'offer', 'businesses', 'featured', 'botw', 'biz', 'categories', 'areas', 'map', 'nearby', 'issues', 'issue']);
 const DETAIL = new Set(['article', 'event', 'class', 'offer', 'biz']);
 
 export const queryClient = new QueryClient({
@@ -61,7 +61,8 @@ type Dehydrated = { clientState: { queries: { queryKey: readonly unknown[]; stat
 function trim(client: Dehydrated) {
   const qs = client.clientState.queries;
   const details = qs.filter((q) => DETAIL.has(String(q.queryKey[0]))).sort((a, b) => b.state.dataUpdatedAt - a.state.dataUpdatedAt);
-  const drop = new Set(details.slice(MAX_DETAILS));
+  const issues = qs.filter((q) => q.queryKey[0] === 'issue').sort((a, b) => b.state.dataUpdatedAt - a.state.dataUpdatedAt);
+  const drop = new Set([...details.slice(MAX_DETAILS), ...issues.slice(3)]);   // newsletter issues are whole web pages (~50KB): the newest 3
   client.clientState.queries = qs
     .filter((q) => !drop.has(q))
     .map((q) => {

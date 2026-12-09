@@ -89,7 +89,7 @@ export default function Account() {
           </Cells>
 
           <View style={{ paddingHorizontal: GUTTER, paddingTop: 24 }}>
-            <Btn kind="line" block icon="logout" label="Sign out" onPress={async () => { await auth.signOut(); toast('Signed out'); go('/more'); }} />
+            <Btn kind="line" block icon="logout" label="Sign out" onPress={async () => { await auth.signOut(); toast('Signed out'); go('/you'); }} />
           </View>
           <EndNote>We usually check new offers and events within 2 working days.</EndNote>
         </Scroll>

@@ -11,7 +11,7 @@ import { useTheme } from '@/theme/theme';
 export default function Tip() {
   const t = useTheme();
   const { data: config } = useConfig();
-  const newsroom = config?.contact.newsroom ?? 'news@harrowonline.org';
+  const newsroom = config?.contact?.newsroom ?? 'news@harrowonline.org';
   return (
     <View style={{ flex: 1 }}>
       <Bar title="Send us a story" />
@@ -20,7 +20,7 @@ export default function Tip() {
         <View style={{ height: 12 }} />
         <Cells>
           <Cell icon="mail" color={t.red} title="Email the newsroom" sub={newsroom} onPress={() => email(newsroom, 'Story tip from the Harrow Online app')} external />
-          {config?.contact.form ? <Cell icon="info" color="#6B6B6B" title="Contact us" sub="The form on harrowonline.org" onPress={() => openWeb(config.contact.form)} external /> : null}
+          {config?.contact?.form ? <Cell icon="info" color="#6B6B6B" title="Contact us" sub="The form on harrowonline.org" onPress={() => openWeb(config.contact.form)} external /> : null}
         </Cells>
         <EndNote>Tell us if you’d like your name kept out of the story.</EndNote>
       </Scroll>

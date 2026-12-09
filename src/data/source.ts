@@ -4,7 +4,7 @@
  *   src/api/live.ts     harrowonline.org's news API (ho/v1/app) and the Hub API (hub/v1)
  * Screens only ever call `data` (src/data/index.ts), so they work the same with either.
  */
-import type { Area, Article, Biz, BizDetail, Category, Happening, Offer, Story } from './types';
+import type { AlertType, Area, Article, Biz, BizDetail, Category, Happening, Issue, IssuePage, Offer, RoadAlert, Story } from './types';
 
 export type Section = { slug: string; name: string; topic: string };
 export type Config = {
@@ -50,6 +50,15 @@ export type ReportInput = {
 };
 export type ReportResult = { ok: boolean; message: string; errors: Record<string, string> };
 
+/** The Nearby map's offers and events, each at its business's place (Hub GET /app/nearby). */
+export type Placed<T> = T & { lat: number; lng: number };
+export type Nearby = { offers: Placed<Offer>[]; events: Placed<Happening>[] };
+export type Alerts = { types: AlertType[]; items: RoadAlert[] };
+export type AlertInput = { type: string; lat: number; lng: number; where: string; note: string; device: string };
+/** posted: on the map; review: held for the team; duplicate: counted as a confirmation of one nearby; rejected; error. */
+export type AlertSent = { ok: boolean; status: 'posted' | 'review' | 'duplicate' | 'rejected' | 'error'; message: string; errors: Record<string, string>; checks: { label: string; ok: boolean | null }[]; alert: RoadAlert | null };
+export type AlertVote = { ok: boolean; message: string; alert: RoadAlert | null };
+
 export interface DataSource {
   kind: 'sample' | 'live';
   config(): Promise<Config>;
@@ -78,6 +87,16 @@ export interface DataSource {
   mapPins(): Promise<MapData>;
   /** Report a problem with a listing (or, without `listing`, with whatever `about` names). */
   report(r: ReportInput): Promise<ReportResult>;
+
+  /** The Nearby map: offers and events with places, and readers' road alerts. */
+  nearby(): Promise<Nearby>;
+  alerts(): Promise<Alerts>;
+  sendAlert(a: AlertInput): Promise<AlertSent>;
+  voteAlert(id: number, answer: 'yes' | 'no' | 'flag', device: string): Promise<AlertVote>;
+
+  /** Newsletter issues as they went out (Today, Past issues). */
+  issues(edition?: string): Promise<{ items: Issue[]; archive: string }>;
+  issue(id: string): Promise<IssuePage>;
 
   /** Sign up to the newsletter (Beehiiv) with the chosen editions. */
   subscribe(email: string, editions: string[], source: string): Promise<SubscribeResult>;

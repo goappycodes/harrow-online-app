@@ -33,5 +33,10 @@ export const useBotw = () => useQuery({ queryKey: ['botw'], queryFn: () => data.
 export const useBiz = (slug: string) => useQuery({ queryKey: ['biz', slug], queryFn: () => data.biz(slug), enabled: !!slug });
 export const useCategories = () => useQuery({ queryKey: ['categories'], queryFn: () => data.categories(), staleTime: 6 * H });
 export const useAreas = () => useQuery({ queryKey: ['areas'], queryFn: () => data.areas(), staleTime: 6 * H });
+export const useNearby = () => useQuery({ queryKey: ['nearby'], queryFn: () => data.nearby(), staleTime: 10 * 60_000 });
+/** Road alerts change by the minute: fetched again every minute while a screen shows them, and never kept on the phone. */
+export const useAlerts = () => useQuery({ queryKey: ['alerts'], queryFn: () => data.alerts(), staleTime: 30_000, refetchInterval: 60_000 });
+export const useIssues = (edition = '') => useQuery({ queryKey: ['issues', edition], queryFn: () => data.issues(edition || undefined), staleTime: 10 * 60_000 });
+export const useIssue = (id: string) => useQuery({ queryKey: ['issue', id], queryFn: () => data.issue(id), enabled: !!id, staleTime: H });
 export const useMapPins = () => useQuery({ queryKey: ['map'], queryFn: () => data.mapPins(), staleTime: 6 * H });
 export const useSearchHub = (q: string) => useQuery({ queryKey: ['searchHub', q], queryFn: () => data.searchHub(q), enabled: q.length > 1 });

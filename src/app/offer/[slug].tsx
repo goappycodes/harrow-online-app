@@ -12,6 +12,7 @@ import * as api from '@/api/account';
 import { bizPath } from '@/components/cards';
 import { useToast } from '@/components/overlays';
 import { go } from '@/components/screen';
+import { SheetScreen } from '@/components/sheet-screen';
 import { Badge, Btn, ErrorBox, Field, Icon, LinkText, Loading, Media, Sans, Serif } from '@/components/ui';
 import { data } from '@/data';
 import { useOffer } from '@/data/hooks';
@@ -23,6 +24,10 @@ import { useTheme } from '@/theme/theme';
 import { FONTS, GUTTER } from '@/theme/tokens';
 
 export default function OfferSheet() {
+  return <SheetScreen detent={0.75}><Offer /></SheetScreen>;
+}
+
+function Offer() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const t = useTheme();
   const q = useOffer(String(slug));

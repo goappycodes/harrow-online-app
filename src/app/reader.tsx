@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 
+import { SheetScreen } from '@/components/sheet-screen';
 import { Btn, Sans, Seg, Serif } from '@/components/ui';
 import { useStore } from '@/state/store';
 import { useTheme } from '@/theme/theme';
@@ -15,7 +16,8 @@ export default function Reader() {
   const { reader, set } = useStore();
   const patch = (p: Partial<typeof reader>) => set({ reader: { ...reader, ...p } });
   return (
-    <View style={{ flex: 1, backgroundColor: t.card, padding: GUTTER, paddingTop: 22, gap: 18 }}>
+    <SheetScreen>
+    <View style={{ flexGrow: 1, backgroundColor: t.card, padding: GUTTER, paddingTop: 22, gap: 18 }}>
       <Serif size={20}>Text settings</Serif>
       <View>
         <Sans size={13} weight="b" color={t.ink} style={{ marginBottom: 8 }}>Text size</Sans>
@@ -37,5 +39,6 @@ export default function Reader() {
       </View>
       <Btn kind="dark" block label="Done" onPress={() => router.back()} />
     </View>
+    </SheetScreen>
   );
 }

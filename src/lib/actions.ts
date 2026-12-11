@@ -9,7 +9,9 @@ import type { Happening } from '@/data/types';
 export async function openWeb(url: string | null | undefined) {
   if (!url) return;
   try {
-    await WebBrowser.openBrowserAsync(url, { toolbarColor: '#FFFFFF', controlsColor: '#DF2028', presentationStyle: WebBrowser.WebBrowserPresentationStyle.PAGE_SHEET });
+    // createTask: false keeps the browser in the app's own Android task, so closing it returns to the screen it was
+    // opened from. In its own task (the default) closing it can land on another task: in Expo Go, Expo's home screen.
+    await WebBrowser.openBrowserAsync(url, { toolbarColor: '#FFFFFF', controlsColor: '#DF2028', presentationStyle: WebBrowser.WebBrowserPresentationStyle.PAGE_SHEET, createTask: false });
   } catch {
     Linking.openURL(url).catch(() => {});
   }

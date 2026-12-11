@@ -2,6 +2,7 @@
   "expo": {
     "name": "Harrow Online",
     "slug": "harrow-online",
+    "owner": "appycodes-harrows-team",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -76,7 +77,9 @@
       "reactCompiler": true
     },
     "extra": {
-      "eas": {}
+      "eas": {
+        "projectId": "7d9365e5-36fa-4ea7-8959-9c6a5fcd629c"
+      }
     }
   }
 }

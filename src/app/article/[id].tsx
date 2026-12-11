@@ -10,7 +10,7 @@ import { go } from '@/components/screen';
 import { Avatar, Bar, Chip, ErrorBox, Icon, IconBtn, initialsOf, Kicker, List, Loading, Media, Sans, Sec, SecH, Serif } from '@/components/ui';
 import { useArticle } from '@/data/hooks';
 import type { Block, Run } from '@/data/types';
-import { openWeb, share } from '@/lib/actions';
+import { openOutside, openWeb, share } from '@/lib/actions';
 import { ago } from '@/lib/format';
 import { useSubscribe } from '@/lib/subscribe';
 import { useStore } from '@/state/store';
@@ -161,14 +161,16 @@ function BlockView({ b }: { b: Block }) {
           {b.caption ? <Sans size={12} color={t.muted} style={{ paddingHorizontal: GUTTER, paddingTop: 6 }}>{b.caption}</Sans> : null}
         </View>
       );
-    case 'embed':
+    case 'embed': {
+      const ours = b.provider === 'Harrow Online'; // another story (src/api/live.ts embeds()): opens in the app
       return (
-        <Pressable onPress={() => openWeb(b.url)} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: 12, backgroundColor: t.soft, marginBottom: size }}>
-          <Icon name={/youtube|vimeo/i.test(b.provider) ? 'play' : 'external'} size={20} color={t.red} />
-          <Sans size={14} weight="s" color={t.ink} style={{ flex: 1 }}>{`Open on ${b.provider || 'the web'}`}</Sans>
+        <Pressable onPress={() => (ours ? openLink(b.url) : openOutside(b.url))} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: 12, backgroundColor: t.soft, marginBottom: size }}>
+          <Icon name={ours ? 'news' : /youtube|vimeo|facebook/i.test(b.provider) ? 'play' : 'external'} size={20} color={t.red} />
+          <Sans size={14} weight="s" color={t.ink} style={{ flex: 1 }}>{ours ? 'Read the story' : `Open on ${b.provider || 'the web'}`}</Sans>
           <Icon name="chev" size={16} color={t.faint} />
         </Pressable>
       );
+    }
     default:
       return null;
   }
@@ -193,6 +195,9 @@ function Runs({ runs }: { runs: Run[] }) {
 function openLink(href: string) {
   const m = /harrowonline\.org\/(?!hub\/)(?:[\w-]+\/)*?(\d+)\/?$/.exec(href) || /[?&]p=(\d+)/.exec(href);
   if (m) return go(`/article/${m[1]}`);
+  // Story addresses with a date and slug (harrowonline.org/2026/08/18/some-story/): live.ts finds the id from the slug.
+  const slug = /harrowonline\.org\/\d{4}\/\d{2}\/\d{2}\/([\w-]+)\/?(?:[?#].*)?$/.exec(href);
+  if (slug) return go(`/article/${slug[1]}`);
   const biz = /harrowonline\.org\/hub\/businesses\/(?:[\w-]+\/)*([\w-]+)\/?$/.exec(href);
   if (biz) return go(`/biz/${biz[1]}`);
   openWeb(href);

@@ -3,17 +3,16 @@
  * .breaking, .ad-mpu, .support). Each takes one item shape from src/data/types.ts and links to its screen.
  */
 import { LinearGradient } from 'expo-linear-gradient';
-import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import type { Biz, Happening, Offer, Story } from '@/data/types';
 import { ago, DOW, dt } from '@/lib/format';
+import { go } from '@/lib/nav';
 import { useTheme } from '@/theme/theme';
 import { FONTS, GUTTER, R, shadow } from '@/theme/tokens';
 import { Badge, Btn, Icon, Kicker, Media, Meta, Sans, Serif } from './ui';
 
-const go = (path: string) => router.push(path as never);
 export const storyPath = (s: Pick<Story, 'id'>) => `/article/${s.id}`;
 export const happeningPath = (h: Pick<Happening, 'kind' | 'slug'>) => `/${h.kind === 'class' ? 'class' : 'event'}/${h.slug}`;
 export const bizPath = (b: Pick<Biz, 'slug'>) => `/biz/${b.slug}`;

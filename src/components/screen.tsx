@@ -5,6 +5,7 @@ import React, { useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, ScrollViewProps, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { go } from '@/lib/nav';
 import { unreadCount, useStore } from '@/state/store';
 import { useTheme } from '@/theme/theme';
 import { GUTTER, R } from '@/theme/tokens';
@@ -14,7 +15,7 @@ import { Icon, IconBtn, Sans, Serif } from './ui';
 const LOGO = require('../../assets/images/brand/logo.png');
 const LOGO_WHITE = require('../../assets/images/brand/logo-white.png');
 
-export const go = (path: string) => router.push(path as never);
+export { go };
 
 /** A scroll view that refetches on pull. */
 export function Scroll({ onRefresh, children, contentContainerStyle, ...rest }: ScrollViewProps & { onRefresh?: () => Promise<unknown> | void }) {

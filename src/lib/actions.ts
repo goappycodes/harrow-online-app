@@ -15,6 +15,20 @@ export async function openWeb(url: string | null | undefined) {
   }
 }
 
+/**
+ * Open a link outside the app: the phone hands it to the provider's own app when it has one (YouTube, Facebook, X)
+ * or to the full browser. For embeds: some phones' in-app browsers can't load these sites (Vivo's shows "Network
+ * error" for Facebook), and videos play better in their own app.
+ */
+export async function openOutside(url: string | null | undefined) {
+  if (!url) return;
+  try {
+    await Linking.openURL(url);
+  } catch {
+    await openWeb(url);
+  }
+}
+
 export function call(tel: string | null | undefined) {
   if (!tel) return;
   Linking.openURL('tel:' + tel.replace(/[^\d+]/g, '')).catch(() => Alert.alert('Can’t make calls on this device'));

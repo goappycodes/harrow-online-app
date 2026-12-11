@@ -5,9 +5,9 @@
  */
 import { ICONS, type IconName } from '@/components/icons';
 import type { AlertSent, AlertVote, Config, DataSource, Front, HappeningDetail, HubSearch, MapData, Page, WhatsOn } from '@/data/source';
-import type { Area, Article, Biz, BizDetail, Category, Happening, Img, Issue, Offer, RoadAlert, Story } from '@/data/types';
+import type { Area, Article, Biz, BizDetail, Block, Category, Happening, Img, Issue, Offer, RoadAlert, Story } from '@/data/types';
 import { decode } from '@/lib/format';
-import { hub, news } from './http';
+import { ApiError, hub, news, wp } from './http';
 
 /** Raw API JSON, mapped field by field below. */
 type J = any;
@@ -61,12 +61,73 @@ function article(x: J): Article {
     caption: decode(x.caption ?? ''),
     authorRole: x.author?.role ?? '',
     authorAvatar: x.author?.avatar ?? null,
-    blocks: Array.isArray(x.blocks) ? x.blocks : [],
+    blocks: Array.isArray(x.blocks) ? embeds(x.blocks) : [],
     tags: x.tags ?? [],
     related: (x.related ?? []).map(story),
     more: (x.more ?? []).map(story),
     next: x.next ?? null,
   };
+}
+
+/**
+ * Embeds as a phone can open them (the article shows each as an "Open on ..." card):
+ * - a Harrow Online story embed (WordPress's preview card, .../slug/embed/#?secret=...) becomes a link to the story,
+ *   which the article opens in the app; it is left out when the block before it already links to that story (the
+ *   "NOW READ:" link above each one);
+ * - YouTube and Vimeo player addresses become their watch pages: the player alone, outside a web page, shows
+ *   "Video player configuration error" (YouTube Error 153);
+ * - the provider gets its proper name (YouTube, not youtube; the site's host instead of "web").
+ */
+function embeds(blocks: Block[]): Block[] {
+  const out: Block[] = [];
+  for (const b of blocks) {
+    if (b.t !== 'embed') { out.push(b); continue; }
+    const story = /^(https?:\/\/(?:www\.)?harrowonline\.org\/(?!hub\/).+?)\/embed\/?(?:[?#].*)?$/i.exec(b.url)?.[1];
+    if (story) {
+      const prev = out[out.length - 1];
+      if (!prev || !linksOf(prev).some((h) => sameUrl(h, story))) out.push({ t: 'embed', url: `${story}/`, provider: 'Harrow Online' });
+      continue;
+    }
+    out.push({ t: 'embed', url: watchUrl(b.url), provider: providerName(b.provider, b.url) });
+  }
+  return out;
+}
+
+const linksOf = (b: Block): string[] =>
+  (b.t === 'p' || b.t === 'quote' ? b.c : b.t === 'list' ? b.items.flat() : []).flatMap((r) => (r.href ? [r.href] : []));
+const bare = (u: string) => u.toLowerCase().replace(/^https?:\/\/(www\.)?/, '').replace(/[?#].*$/, '').replace(/\/+$/, '');
+const sameUrl = (a: string, b: string) => bare(a) === bare(b);
+
+function watchUrl(url: string): string {
+  const yt = /^https?:\/\/(?:www\.)?youtube(?:-nocookie)?\.com\/embed\/([\w-]{6,})/i.exec(url);
+  if (yt) return `https://www.youtube.com/watch?v=${yt[1]}`;
+  const vimeo = /^https?:\/\/player\.vimeo\.com\/video\/(\d+)/i.exec(url);
+  if (vimeo) return `https://vimeo.com/${vimeo[1]}`;
+  // Facebook's player (plugins/video.php?href=<the video or reel>) opens as a bare player: open the post itself.
+  const fb = /^https?:\/\/(?:www\.)?facebook\.com\/plugins\/(?:video|post)\.php\?(.*)$/i.exec(url);
+  if (fb) {
+    const href = new URLSearchParams(fb[1]).get('href');
+    if (href && /^https?:\/\/(?:www\.|m\.)?facebook\.com\//i.test(href)) return href;
+  }
+  return url;
+}
+
+const PROVIDERS: Record<string, string> = {
+  youtube: 'YouTube', facebook: 'Facebook', vimeo: 'Vimeo', twitter: 'X', x: 'X', instagram: 'Instagram', tiktok: 'TikTok',
+  spotify: 'Spotify', soundcloud: 'SoundCloud', flickr: 'Flickr', 'google maps': 'Google Maps',
+};
+function providerName(provider: string, url: string): string {
+  const p = (provider || '').trim().toLowerCase();
+  if (PROVIDERS[p]) return PROVIDERS[p];
+  if (p && p !== 'web') return provider.charAt(0).toUpperCase() + provider.slice(1);
+  return /^https?:\/\/(?:www\.)?([^/?#]+)/i.exec(url)?.[1] ?? '';
+}
+
+/** A story's id from its slug (links and embeds to Harrow Online stories carry the slug, the app API wants the id). */
+async function postId(slug: string): Promise<number> {
+  const r = await wp<{ id: number }[]>('/posts', { query: { slug, _fields: 'id' } });
+  if (!r?.[0]?.id) throw new ApiError(404, 'Story not found', r);
+  return r[0].id;
 }
 
 const page = (x: J): Page<Story> => ({ items: (x.items ?? []).map(story), page: x.page ?? 1, pages: x.pages ?? 1, total: x.total ?? 0 });
@@ -230,7 +291,11 @@ export const live: DataSource = {
     return out;
   },
   async stories(section, p = 1) { return page(await news<J>('/posts', { query: { section, page: p, per_page: 20 } })); },
-  async article(id) { return article(await news<J>(`/posts/${id}`)); },
+  async article(id) {
+    // An id, or a story's slug when it was opened from a link (/article/some-story-slug).
+    const key = String(id);
+    return article(await news<J>(`/posts/${/^\d+$/.test(key) ? key : await postId(key)}`));
+  },
   async searchNews(q) { return page(await news<J>('/posts', { query: { q, per_page: 20 } })); },
 
   async whatsOn(from) {

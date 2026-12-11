@@ -5,6 +5,8 @@
  * Override with EXPO_PUBLIC_NEWS_API / EXPO_PUBLIC_HUB_API (e.g. to point at a staging copy).
  */
 export const NEWS_API = (process.env.EXPO_PUBLIC_NEWS_API || 'https://harrowonline.org/wp-json/ho/v1/app').replace(/\/$/, '');
+/** WordPress's own REST API on the news site, only to turn a story's slug into its id (see live.ts article()). */
+export const WP_API = NEWS_API.replace(/\/ho\/v1\/app$/, '/wp/v2');
 export const HUB_API = (process.env.EXPO_PUBLIC_HUB_API || 'https://harrowonline.org/hub/wp-json/hub/v1').replace(/\/$/, '');
 
 export class ApiError extends Error {
@@ -52,3 +54,4 @@ export async function request<T>(base: string, path: string, opts: Opts = {}): P
 
 export const news = <T>(path: string, opts?: Opts) => request<T>(NEWS_API, path, opts);
 export const hub = <T>(path: string, opts?: Opts) => request<T>(HUB_API, path, opts);
+export const wp = <T>(path: string, opts?: Opts) => request<T>(WP_API, path, opts);
